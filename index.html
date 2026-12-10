@@ -213,6 +213,79 @@ body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:var(
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js" crossorigin="anonymous"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js" crossorigin="anonymous"></script>
+<style>
+/* ===== Zahlen & Margen ===== */
+
+ .pz{--pz-bg:#f4f5f7;--pz-card:#fff;--pz-ink:#16181d;--pz-dim:#6b7280;--pz-line:#e5e7eb;--pz-acc:#d62828;--pz-good:#1f8a4c;--pz-warn:#c77700;--pz-bad:#c62828;--pz-good-t:#e7f5ec;--pz-warn-t:#fff4e0;--pz-bad-t:#fdecec}
+.pz,.pz *{box-sizing:border-box}
+.pz{max-width:980px;margin:0 auto;padding:14px 14px 40px;color:var(--pz-ink);font-family:inherit}
+#pz-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f4f5f7}
+.pz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pz-top h1{margin:0;font-size:1.45rem;letter-spacing:-.01em}
+.pz-top h1 span{color:var(--pz-acc)}
+.pz-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pz-btn{border:1px solid var(--pz-line);background:var(--pz-card);color:var(--pz-ink);border-radius:10px;padding:10px 14px;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;min-height:44px}
+.pz-btn.pri{background:var(--pz-acc);border-color:var(--pz-acc);color:#fff}
+.pz-btn:active{transform:scale(.98)}
+.pz-sel{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.pz-sel::-webkit-scrollbar{display:none}
+.pz-chip{flex-shrink:0;border:1px solid var(--pz-line);background:var(--pz-card);border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--pz-dim)}
+.pz-chip.on{background:var(--pz-ink);border-color:var(--pz-ink);color:#fff}
+.pz-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:720px){.pz-kpis{grid-template-columns:1fr 1fr}}
+.pz-kpi{background:var(--pz-card);border-radius:14px;padding:14px;border:1px solid var(--pz-line)}
+.pz-kpi small{display:block;color:var(--pz-dim);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.pz-kpi b{display:block;font-size:1.45rem;margin-top:4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pz-kpi .d{font-size:.76rem;margin-top:4px;color:var(--pz-dim)}
+.pz-kpi .d.up{color:var(--pz-good)} .pz-kpi .d.dn{color:var(--pz-bad)}
+.pz-kpi.hl{background:var(--pz-ink);color:#fff;border-color:var(--pz-ink)}
+.pz-kpi.hl small,.pz-kpi.hl .d{color:#c9ccd3}
+.pz-card{background:var(--pz-card);border:1px solid var(--pz-line);border-radius:14px;padding:16px;margin-bottom:14px}
+.pz-card h2{margin:0 0 4px;font-size:1.05rem}
+.pz-card .sub{color:var(--pz-dim);font-size:.8rem;margin:0 0 12px}
+.pz-warn{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:.86rem;line-height:1.4}
+.pz-warn.bad{background:var(--pz-bad-t)} .pz-warn.warn{background:var(--pz-warn-t)} .pz-warn.info{background:#eef2ff}
+.pz-warn i{font-style:normal;font-size:1rem;line-height:1.3}
+.pz-bars{display:grid;gap:8px}
+.pz-bar{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto;gap:10px;align-items:center;font-size:.84rem}
+@media(max-width:600px){.pz-bar{grid-template-columns:1fr auto;gap:4px 10px}.pz-bar .t{grid-column:1/-1;grid-row:2}}
+.pz-bar .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz-bar .t{height:12px;background:#eef0f3;border-radius:6px;overflow:hidden}
+.pz-bar .t span{display:block;height:100%;background:var(--pz-acc);border-radius:6px}
+.pz-bar .v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.pz-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pz-tbl{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+.pz-tbl th{text-align:right;color:var(--pz-dim);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;padding:6px 6px;border-bottom:1px solid var(--pz-line)}
+.pz-tbl th:first-child,.pz-tbl td:first-child{text-align:left}
+.pz-tbl td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--pz-line);white-space:nowrap}
+.pz-tbl td:first-child{white-space:normal}
+.pz-tbl tr.ab td{background:#f7f8fa;font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--pz-dim)}
+.pz-tbl tr.so{cursor:pointer}
+.pz-tbl tr.so td{font-weight:700}
+.pz-tbl tr.so td:first-child::before{content:"▸ ";color:var(--pz-dim)}
+.pz-tbl tr.so.open td:first-child::before{content:"▾ "}
+.pz-tbl tr.wg td{color:#374151;font-size:.8rem}
+.pz-tbl tr.wg td:first-child{padding-left:22px}
+.pz-tbl tr.neu td{color:#9ca3af}
+.pz-amp{display:inline-block;min-width:52px;white-space:nowrap;padding:3px 8px;border-radius:999px;font-weight:700;text-align:center}
+.pz-amp.g{background:var(--pz-good-t);color:var(--pz-good)} .pz-amp.y{background:var(--pz-warn-t);color:var(--pz-warn)} .pz-amp.r{background:var(--pz-bad-t);color:var(--pz-bad)} .pz-amp.n{background:#f1f2f4;color:#9ca3af}
+.pz-hide-sm{}
+@media(max-width:600px){.pz-hide-sm{display:none}.pz-tbl{font-size:.78rem}.pz-tbl td,.pz-tbl th{padding:8px 3px}.pz-amp{min-width:0;padding:3px 6px}.pz-tbl tr.wg td:first-child{padding-left:12px}}
+.pz-empty{text-align:center;padding:50px 20px;color:var(--pz-dim)}
+.pz-empty b{display:block;color:var(--pz-ink);font-size:1.1rem;margin-bottom:6px}
+.pz-ziel{display:grid;grid-template-columns:1fr 90px;gap:8px 12px;align-items:center;font-size:.86rem}
+.pz-ziel input{width:100%;padding:9px;border:1px solid var(--pz-line);border-radius:8px;font:inherit;text-align:right}
+.pz-ziel .neu{color:#9ca3af}
+details.pz-card summary{cursor:pointer;font-weight:700;list-style:none}
+details.pz-card summary::-webkit-details-marker{display:none}
+details.pz-card summary::after{content:" ▾";color:var(--pz-dim)}
+.pz-trend svg{width:100%;height:auto;display:block}
+.pz-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--pz-dim);margin-top:6px}
+.pz-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.pz-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--pz-ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:.9rem;transition:transform .25s;z-index:50}
+.pz-toast.on{transform:translateX(-50%)}
+.pz-foot{color:var(--pz-dim);font-size:.75rem;text-align:center;margin-top:20px}
+</style>
 </head>
 <body>
 
@@ -681,6 +754,15 @@ body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:var(
   <div class="bottom-bar"><img src="prima_logo.png" style="height:16px;opacity:.35;vertical-align:middle;margin-right:6px;" alt="">Reutlingen GmbH</div>
 </div>
 
+<!-- ══ ZAHLEN & MARGEN (nur Admin) ══ -->
+<div class="screen" id="s-zahlen">
+  <div class="hdr" style="background:#16181d;"><button class="back" onclick="go('s-admin')">‹ Zurück</button><div class="hdr-sub">📊 Zahlen &amp; Margen</div></div>
+  <div id="pz-scroll"><div id="pz-root" class="pz"></div></div>
+  <div class="pz-toast" id="pz-toast"></div>
+  <input type="file" id="pz-file" accept="application/json,.json" style="display:none">
+  <div class="bottom-bar"><img src="prima_logo.png" style="height:16px;opacity:.35;vertical-align:middle;margin-right:6px;" alt="">Reutlingen GmbH</div>
+</div>
+
 <!-- ══ ADMIN ══ -->
 <div class="screen" id="s-admin">
   <div class="hdr"><button class="back" onclick="go('s-home')">‹ Zurück</button><div class="hdr-sub">⚙️ Admin</div></div>
@@ -1040,7 +1122,8 @@ const FB_KEYS = [
   'gsSettings',
   'gsConfirmations',
   'zigInvConfig',
-  'zigInvHistory'
+  'zigInvHistory',
+  'zahlenData'
 ];
 
 function fbSave(key, val) {
@@ -1202,6 +1285,7 @@ function applyFirebaseData(key, val) {
           }
         }
         return; // Nicht weiter in localStorage speichern
+      case 'zahlenData':         try{ pzFromFirebase(val); }catch(e){} break;
       case 'adminPw':            /* PIN ist fest im Code (FIXED_ADMIN_PW) – Firebase-Werte werden ignoriert */ break;
       case 'slPw':               /* PIN ist fest im Code (FIXED_SL_PW) – Firebase-Werte werden ignoriert */ break;
       case 'gsTermine':
@@ -1238,7 +1322,7 @@ function syncFromFirebase() {
   const MASTER_KEYS = ['maProfiles','names','persAufgaben','aufgabenProfile',
     'rollenAufgaben','weeklyTasks','regalGruppen','regalBewertungen',
     'slTasks','inventurData','inventurHistory','slNachrichten',
-    'adminPw','slPw','umsatzData','zuschlagsplaene','zigInvConfig'];
+    'adminPw','slPw','umsatzData','zuschlagsplaene','zigInvConfig','zahlenData'];
 
   FB_KEYS.forEach(function(key) {
     try {
@@ -5770,6 +5854,19 @@ function renderAdmin(){
   function mkAdd(txt,fn){const b=document.createElement('button');b.className='a-add';b.textContent=txt;b.onclick=fn;body.appendChild(b);}
   // FIX: globales mkSec() erzeugt nur das Element – hier wird es auch eingefügt (vorher fehlten alle Admin-Überschriften)
   function mkSec(txt){const d=document.createElement('div');d.className='a-sec';d.textContent=txt;body.appendChild(d);return d;}
+
+  // Zahlen & Margen (Monatsberichte REWE SORT-104)
+  mkSec('📊 Zahlen & Margen');
+  (function(){
+    const zb=document.createElement('button');
+    zb.style.cssText='width:100%;display:flex;align-items:center;gap:12px;background:#16181d;color:#fff;border:none;border-radius:12px;padding:14px 16px;margin-bottom:6px;cursor:pointer;font-family:inherit;text-align:left;';
+    let sub='Umsatz, Rohertrag & Spanne je Warengruppe';
+    try{ const zdat=lsLoad('zahlenData',null); const ps=zdat&&zdat.perioden?Object.values(zdat.perioden).sort((a,b)=>a.periode.localeCompare(b.periode)):[];
+      if(ps.length){ const l=ps[ps.length-1]; const s=l.summen||{}; sub=l.label+' · '+Math.round(s.ertrag||0).toLocaleString('de-DE')+' € Rohertrag · '+(s.netto?(s.ertrag/s.netto*100).toFixed(1).replace('.',','):'–')+' %'; } }catch(e){}
+    zb.innerHTML='<span style="font-size:24px;">📊</span><span style="flex:1;"><span style="display:block;font-size:14px;font-weight:800;">Zahlen &amp; Margen öffnen</span><span style="display:block;font-size:11px;color:#c9ccd3;margin-top:2px;">'+sub+'</span></span><span style="font-size:20px;color:#888;">›</span>';
+    zb.onclick=function(){ openZahlen(); };
+    body.appendChild(zb);
+  })();
 
   // Mitarbeiter
   mkSec('👥 Mitarbeiter');
@@ -12627,5 +12724,179 @@ function openGleitzeitantrag(name) {
   <button class="scan-close-btn" onclick="closeScanner()">✕ Abbrechen</button>
 </div>
 
+<script>
+/* ===== Zahlen & Margen ===== */
+(function(){
+
+/* ---------- Speicher (später durch Firestore ersetzen: gleiche 2 Funktionen) ---------- */
+const PZ_STORE = {
+  load(){ const v = (typeof lsLoad==='function') ? lsLoad('zahlenData', null) : null; return (v && v.perioden) ? Object.assign({ziele:{}}, v) : {perioden:{}, ziele:{}}; },
+  save(d){ try{ lsSave('zahlenData', d); return true; }catch(e){ alert('Speichern fehlgeschlagen: '+e.message); return false; } }
+};
+
+/* Sortimente ohne eigene Marge (Pfand, Guthaben …) – zählen nicht in die bereinigte Spanne */
+const PZ_NEUTRAL = ['Neutrale Umsätze','Pfand/Leergut MW','Leergut/Pfand EW','Div. Ware/Kosten','Sonstige WG','Mehrwertdienste'];
+/* Start-Zielspannen je Sortiment in % – in der App unter „Zielspannen“ änderbar */
+const PZ_ZIEL_DEFAULT = {'gek. Frische SB':35,'Bake Off':50,'Backwaren SB':42,'Blumen & Pflanzen':35,'TKK':35,'Food/Restfood':40,'Tabak':15,
+  'Getränke MW':50,'Getränke EW':50,'Wein/Spirituosen':45,'Drogerie':38,'Hartwaren':40,'Textilien':30,'O & G':35,'O & G Convenience Eigen':35,'Gastronomie':50,'Fleisch':30};
+
+let zd = PZ_STORE.load();
+let cur = null, sortBy = 'ertrag', openSo = new Set();
+
+const eur = (v,d=0)=> (v==null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' €');
+const num = v=> v==null?'–':Math.round(v).toLocaleString('de-DE');
+const pct = (v,d=1)=> (v==null||isNaN(v)?'–':v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' %');
+const esc = s=> String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pzToast(m){ const t=document.getElementById('pz-toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+function ziel(so){ return zd.ziele[so] ?? PZ_ZIEL_DEFAULT[so] ?? null; }
+function isNeutral(so){ return PZ_NEUTRAL.includes(so); }
+function perioden(){ return Object.values(zd.perioden).sort((a,b)=>a.periode.localeCompare(b.periode)); }
+
+/* ---------- Auswertung ---------- */
+function auswerten(p){
+  const gs = p.gruppen||[];
+  const sos = {};
+  gs.forEach(g=>{
+    const k = g.abteilung+'|'+g.sortiment;
+    const s = sos[k] = sos[k] || {abteilung:g.abteilung, sortiment:g.sortiment, netto:0, brutto:0, ertrag:0, menge:0, bezugVK:0, bezugFehlt:0, wgs:[]};
+    s.netto+=g.netto||0; s.brutto+=g.brutto||0; s.ertrag+=g.ertrag||0; s.menge+=g.menge||0; s.bezugVK+=g.bezugVK||0;
+    if(g.bezugVK==null && (g.netto||0)>0) s.bezugFehlt++;
+    s.wgs.push(g);
+  });
+  Object.values(sos).forEach(s=>{ s.spanne = s.netto ? s.ertrag/s.netto*100 : null; s.neutral = isNeutral(s.sortiment); });
+  const sum = p.summen || {netto:gs.reduce((a,g)=>a+(g.netto||0),0), brutto:gs.reduce((a,g)=>a+(g.brutto||0),0), ertrag:gs.reduce((a,g)=>a+(g.ertrag||0),0)};
+  const neutralNetto = Object.values(sos).filter(s=>s.neutral).reduce((a,s)=>a+s.netto,0);
+  const bereinigtNetto = sum.netto - neutralNetto;
+  return {sos:Object.values(sos), netto:sum.netto, brutto:sum.brutto, ertrag:sum.ertrag,
+          spanne: sum.netto ? sum.ertrag/sum.netto*100 : null,
+          spanneBer: bereinigtNetto ? sum.ertrag/bereinigtNetto*100 : null, bereinigtNetto};
+}
+function ampel(s){
+  if(s.neutral || s.spanne==null) return 'n';
+  const z = ziel(s.sortiment); if(z==null) return 'n';
+  return s.spanne >= z ? 'g' : s.spanne >= z-3 ? 'y' : 'r';
+}
+function warnungen(p, a){
+  const w = [];
+  a.sos.filter(s=>!s.neutral && s.netto>=500 && ampel(s)==='r').sort((x,y)=>(x.spanne-ziel(x.sortiment))-(y.spanne-ziel(y.sortiment)))
+    .forEach(s=>w.push({k:'bad', t:`<b>${esc(s.sortiment)}</b>: Spanne ${pct(s.spanne)} – Ziel ${pct(ziel(s.sortiment),0)}. Bei ${eur(s.netto)} Umsatz fehlen ca. <b>${eur(s.netto*(ziel(s.sortiment)-s.spanne)/100)}</b> Rohertrag.`}));
+  a.sos.filter(s=>!s.neutral && s.netto>=500 && ampel(s)==='y').forEach(s=>w.push({k:'warn', t:`<b>${esc(s.sortiment)}</b>: Spanne ${pct(s.spanne)} knapp unter Ziel ${pct(ziel(s.sortiment),0)}.`}));
+  (p.gruppen||[]).forEach(g=>{
+    if(isNeutral(g.sortiment)) return;
+    if(g.bezugVK!=null && g.bezugVK<0) w.push({k:'warn', t:`<b>${esc(g.name)}</b> (${g.code}): Bezug negativ (${eur(g.bezugVK,2)}) – Gutschrift oder Fehlbuchung prüfen.`});
+    if(g.bezugVK==null && (g.netto||0)>=500 && !/taste/i.test(g.name)) w.push({k:'warn', t:`<b>${esc(g.name)}</b> (${g.code}): ${eur(g.netto)} Umsatz, aber kein Wareneingang gebucht – Lieferscheine prüfen.`});
+    if(g.bezugVK!=null && g.netto>300 && g.bezugVK>g.brutto*1.4) w.push({k:'info', t:`<b>${esc(g.name)}</b> (${g.code}): deutlich mehr eingekauft (${eur(g.bezugVK)} VK) als verkauft (${eur(g.brutto)}) – Bestand wächst.`});
+  });
+  return w;
+}
+function vormonat(p){ const ps = perioden().filter(x=>x.typ===p.typ); const i = ps.findIndex(x=>x.periode===p.periode); return i>0 ? ps[i-1] : null; }
+function delta(a,b,isPct){ if(b==null||a==null) return ''; const d=a-b; if(isPct) return `<div class="d ${d>=0?'up':'dn'}">${d>=0?'+':''}${d.toLocaleString('de-DE',{maximumFractionDigits:1})} Pkt. zum Vormonat</div>`;
+  const r = b ? d/b*100 : 0; return `<div class="d ${d>=0?'up':'dn'}">${d>=0?'+':''}${r.toLocaleString('de-DE',{maximumFractionDigits:1})} % zum Vormonat</div>`; }
+
+/* ---------- Ansicht ---------- */
+function pzRender(){
+  const root = document.getElementById('pz-root');
+  const ps = perioden();
+  if(!cur || !zd.perioden[cur]) cur = ps.length ? ps[ps.length-1].periode : null;
+  let h = `<div class="pz-top"><h1>Zahlen <span>·</span> Reutlingen</h1>
+    <div class="pz-actions"><button class="pz-btn pri" onclick="document.getElementById('pz-file').click()">⬆ Bericht importieren</button>
+    ${ps.length?`<button class="pz-btn" onclick="pzBackup()">Sicherung</button>`:''}</div></div>`;
+  if(!ps.length){
+    root.innerHTML = h + `<div class="pz-card pz-empty"><b>Noch keine Zahlen</b>Schick den Monatsbericht (PDF) an Claude.<br>Die Datei, die du zurückbekommst, hier mit „Bericht importieren“ laden.</div>`;
+    return;
+  }
+  h += `<div class="pz-sel">${ps.slice().reverse().map(p=>`<button class="pz-chip ${p.periode===cur?'on':''}" onclick="pzSel('${p.periode}')">${esc(p.label)}</button>`).join('')}</div>`;
+  const p = zd.perioden[cur], a = auswerten(p), v = vormonat(p), va = v ? auswerten(v) : null;
+  h += `<div class="pz-kpis">
+    <div class="pz-kpi"><small>Umsatz netto</small><b>${eur(a.netto)}</b>${delta(a.netto, va&&va.netto)}</div>
+    <div class="pz-kpi hl"><small>Rohertrag</small><b>${eur(a.ertrag)}</b>${delta(a.ertrag, va&&va.ertrag)}</div>
+    <div class="pz-kpi"><small>Ø-Spanne</small><b>${pct(a.spanne,2)}</b>${delta(a.spanne, va&&va.spanne, true)}</div>
+    <div class="pz-kpi"><small>Spanne ohne Pfand/Guthaben</small><b>${pct(a.spanneBer,2)}</b><div class="d">echte Marge auf die Ware</div></div>
+  </div>`;
+  const w = warnungen(p, a);
+  h += `<div class="pz-card"><h2>Was du prüfen solltest</h2><p class="sub">${w.length ? w.length+' Hinweise' : 'Alles im Zielbereich.'}</p>
+    ${w.map(x=>`<div class="pz-warn ${x.k}"><i>${x.k==='bad'?'🔴':x.k==='warn'?'🟠':'ℹ️'}</i><div>${x.t}</div></div>`).join('')}</div>`;
+  const top = a.sos.filter(s=>!s.neutral && s.ertrag>0).sort((x,y)=>y.ertrag-x.ertrag).slice(0,8);
+  const mx = top.length ? top[0].ertrag : 1;
+  h += `<div class="pz-card"><h2>Woher der Rohertrag kommt</h2><p class="sub">Top-Sortimente nach Rohertrag · Spanne in Klammern</p><div class="pz-bars">
+    ${top.map(s=>`<div class="pz-bar"><span class="n">${esc(s.sortiment)}</span><span class="t"><span style="width:${(s.ertrag/mx*100).toFixed(1)}%"></span></span><span class="v">${eur(s.ertrag)} <span style="color:var(--pz-dim);font-weight:500">(${pct(s.spanne,0)})</span></span></div>`).join('')}
+  </div></div>`;
+  const ord = {ertrag:(x,y)=>y.ertrag-x.ertrag, netto:(x,y)=>y.netto-x.netto, spanne:(x,y)=>(y.spanne??-99)-(x.spanne??-99), ampel:(x,y)=>'rygn'.indexOf(ampel(x))-'rygn'.indexOf(ampel(y))};
+  const abts = [...new Set(a.sos.map(s=>s.abteilung))];
+  let rows = '';
+  abts.forEach(ab=>{
+    const ss = a.sos.filter(s=>s.abteilung===ab).sort(ord[sortBy]);
+    const n=ss.reduce((q,s)=>q+s.netto,0), e=ss.reduce((q,s)=>q+s.ertrag,0);
+    rows += `<tr class="ab"><td>${esc(ab)}</td><td>${num(n)}</td><td>${num(e)}</td><td>${pct(n?e/n*100:null)}</td><td class="pz-hide-sm"></td></tr>`;
+    ss.forEach(s=>{
+      const k = s.abteilung+'|'+s.sortiment, op = openSo.has(k), z = ziel(s.sortiment);
+      rows += `<tr class="so ${op?'open':''} ${s.neutral?'neu':''}" onclick="pzToggle('${esc(k).replace(/'/g,"\\'")}')"><td>${esc(s.sortiment)}</td><td>${num(s.netto)}</td><td>${num(s.ertrag)}</td>
+        <td><span class="pz-amp ${ampel(s)}">${s.neutral?'neutral':pct(s.spanne)}</span></td><td class="pz-hide-sm">${s.neutral||z==null?'':pct(z,0)}</td></tr>`;
+      if(op) s.wgs.slice().sort((x,y)=>(y.ertrag||0)-(x.ertrag||0)).forEach(g=>{
+        rows += `<tr class="wg ${s.neutral?'neu':''}"><td>${esc(g.name)} <span style="color:#9ca3af">${g.code}</span></td><td>${num(g.netto)}</td><td>${num(g.ertrag)}</td><td>${s.neutral||!g.netto?'–':pct(g.netto?g.ertrag/g.netto*100:null)}</td><td class="pz-hide-sm">${g.bezugVK==null?'<span style="color:var(--pz-warn)">kein Bezug</span>':''}</td></tr>`;
+      });
+    });
+  });
+  h += `<div class="pz-card"><h2>Warengruppen</h2><p class="sub">Sortiment antippen für die einzelnen Warengruppen. Ampel: grün = Ziel erreicht, orange = bis 3 Pkt. drunter, rot = mehr.</p>
+    <div class="pz-tools">${[['ertrag','Rohertrag'],['netto','Umsatz'],['spanne','Spanne'],['ampel','Ampel']].map(([k,l])=>`<button class="pz-chip ${sortBy===k?'on':''}" onclick="pzSort('${k}')">${l}</button>`).join('')}</div>
+    <div style="overflow-x:auto"><table class="pz-tbl"><thead><tr><th>Sortiment</th><th>Umsatz €</th><th>Ertrag €</th><th>Spanne</th><th class="pz-hide-sm">Ziel</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  h += trendHtml(p.typ);
+  const sosAll = [...new Set(perioden().flatMap(x=>(x.gruppen||[]).map(g=>g.sortiment)))].filter(s=>!isNeutral(s));
+  h += `<details class="pz-card"><summary>Zielspannen einstellen</summary><p class="sub" style="margin-top:8px">Deine Mindest-Spanne je Sortiment in %. Danach richtet sich die Ampel.</p>
+    <div class="pz-ziel">${sosAll.map(s=>`<label for="z_${esc(s)}">${esc(s)}</label><input id="z_${esc(s)}" type="number" step="1" min="0" max="100" value="${ziel(s)??''}" onchange="pzZiel(this.dataset.so,this.value)" data-so="${esc(s)}">`).join('')}</div></details>`;
+  h += `<details class="pz-card"><summary>Daten verwalten</summary><p class="sub" style="margin-top:8px">Quelle: ${esc(p.quelle||'')} · ${esc(p.markt||'')}</p>
+    <button class="pz-btn" onclick="pzDel('${p.periode}')">${esc(p.label)} löschen</button></details>`;
+  h += `<div class="pz-foot">Rohertrag = Umsatz netto minus Wareneinsatz laut REWE-System, ohne Inventurdifferenzen und Abschriften.</div>`;
+  root.innerHTML = h;
+}
+function trendHtml(typ){
+  const ps = perioden().filter(x=>x.typ===typ);
+  if(ps.length<2) return `<div class="pz-card"><h2>Verlauf</h2><p class="sub">Ab dem zweiten importierten Monat siehst du hier, wie sich Rohertrag und Spanne entwickeln.</p></div>`;
+  const W=420,H=230,L=40,R=52,T=14,B=30, as = ps.map(auswerten);
+  const maxE = Math.max(...as.map(a=>a.ertrag))*1.1, sp = as.map(a=>a.spanneBer), minS=Math.floor(Math.min(...sp)-2), maxS=Math.ceil(Math.max(...sp)+2);
+  const x = i=> L + (W-L-R)*(ps.length===1?0.5:i/(ps.length-1));
+  const bw = Math.min(46,(W-L-R)/ps.length*0.55);
+  const yE = v=> H-B-(H-B-T)*v/maxE, yS = v=> H-B-(H-B-T)*(v-minS)/(maxS-minS);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf Rohertrag und Spanne">`;
+  [0,.5,1].forEach(f=>{ const y=yE(maxE*f/1.1); s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text x="${L-6}" y="${y+4}" font-size="12" text-anchor="end" fill="#6b7280">${Math.round(maxE*f/1.1/1000)}k</text>`; });
+  as.forEach((a,i)=>{ s+=`<rect x="${x(i)-bw/2}" y="${yE(a.ertrag)}" width="${bw}" height="${H-B-yE(a.ertrag)}" rx="4" fill="#16181d"><title>${ps[i].label}: ${eur(a.ertrag)}</title></rect><text x="${x(i)}" y="${H-10}" font-size="13" text-anchor="middle" fill="#6b7280">${esc(ps[i].label.split(' ')[0].slice(0,3))}</text>`; });
+  s += `<polyline fill="none" stroke="#d62828" stroke-width="2.5" points="${as.map((a,i)=>x(i)+','+yS(a.spanneBer)).join(' ')}"/>`;
+  as.forEach((a,i)=>{ s+=`<circle cx="${x(i)}" cy="${yS(a.spanneBer)}" r="4" fill="#d62828"/><text x="${x(i)+6}" y="${yS(a.spanneBer)-8}" font-size="12" fill="#d62828">${a.spanneBer.toFixed(1).replace('.',',')}%</text>`; });
+  s += `</svg>`;
+  return `<div class="pz-card pz-trend"><h2>Verlauf</h2><p class="sub">Rohertrag je Monat und Spanne ohne Pfand/Guthaben</p>${s}<div class="pz-legend"><span style="--c:#16181d">Rohertrag</span><span style="--c:#d62828">Spanne</span></div></div>`;
+}
+
+/* ---------- Aktionen ---------- */
+function pzSel(per){ cur = per; openSo.clear(); pzRender(); {const sc=document.getElementById('pz-scroll'); if(sc) sc.scrollTop=0;} }
+function pzSort(k){ sortBy = k; pzRender(); }
+function pzToggle(k){ openSo.has(k) ? openSo.delete(k) : openSo.add(k); pzRender(); }
+function pzZiel(so, v){ const n = parseFloat(String(v).replace(',','.')); if(isNaN(n)) delete zd.ziele[so]; else zd.ziele[so] = n; PZ_STORE.save(zd); pzRender(); pzToast('Ziel gespeichert'); }
+function pzDel(per){ if(!confirm(zd.perioden[per].label+' wirklich löschen?')) return; delete zd.perioden[per]; PZ_STORE.save(zd); cur=null; pzRender(); pzToast('Gelöscht'); }
+function pzBackup(){
+  const b = new Blob([JSON.stringify(zd,null,1)],{type:'application/json'}); const u = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href=u; a.download='Prima Zahlen Sicherung.json'; a.click(); URL.revokeObjectURL(u);
+}
+document.getElementById('pz-file').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(d.perioden){ Object.assign(zd.perioden, d.perioden); Object.assign(zd.ziele, d.ziele||{}); PZ_STORE.save(zd); pzRender(); pzToast('Sicherung geladen'); return; }
+      if(d.format!=='prima-zahlen-v1' || !d.periode || !Array.isArray(d.gruppen)) throw new Error('Das ist keine Prima-Zahlen-Datei.');
+      const neu = !zd.perioden[d.periode];
+      if(!neu && !confirm(d.label+' gibt es schon. Ersetzen?')) return;
+      zd.perioden[d.periode] = d; PZ_STORE.save(zd); cur = d.periode; pzRender(); pzToast(d.label+(neu?' importiert':' ersetzt'));
+    }catch(err){ alert('Import fehlgeschlagen: '+err.message); }
+  };
+  r.readAsText(f); e.target.value='';
+});
+
+// ---- Anbindung an die Prima App ----
+window.pzSel=pzSel; window.pzSort=pzSort; window.pzToggle=pzToggle; window.pzZiel=pzZiel; window.pzDel=pzDel; window.pzBackup=pzBackup;
+window.openZahlen=function(){ zd = PZ_STORE.load(); pzRender(); go('s-zahlen'); };
+window.pzFromFirebase=function(val){ if(val && val.perioden){ zd = Object.assign({ziele:{}}, val); const s=document.getElementById('s-zahlen'); if(s && s.classList.contains('active')) pzRender(); } };
+})();
+</script>
 </body>
 </html>
