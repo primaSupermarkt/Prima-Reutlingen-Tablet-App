@@ -5860,10 +5860,10 @@ function renderAdmin(){
   (function(){
     const zb=document.createElement('button');
     zb.style.cssText='width:100%;display:flex;align-items:center;gap:12px;background:#16181d;color:#fff;border:none;border-radius:12px;padding:14px 16px;margin-bottom:6px;cursor:pointer;font-family:inherit;text-align:left;';
-    let sub='Umsatz, Rohertrag & Spanne je Warengruppe';
+    let sub='Umsatz, Rohertrag, Kosten & Gewinnprognose';
     try{ const zdat=lsLoad('zahlenData',null); const ps=zdat&&zdat.perioden?Object.values(zdat.perioden).sort((a,b)=>a.periode.localeCompare(b.periode)):[];
       if(ps.length){ const l=ps[ps.length-1]; const s=l.summen||{}; sub=l.label+' · '+Math.round(s.ertrag||0).toLocaleString('de-DE')+' € Rohertrag · '+(s.netto?(s.ertrag/s.netto*100).toFixed(1).replace('.',','):'–')+' %'; } }catch(e){}
-    zb.innerHTML='<span style="font-size:24px;">📊</span><span style="flex:1;"><span style="display:block;font-size:14px;font-weight:800;">Zahlen &amp; Margen öffnen</span><span style="display:block;font-size:11px;color:#c9ccd3;margin-top:2px;">'+sub+'</span></span><span style="font-size:20px;color:#888;">›</span>';
+    zb.innerHTML='<span style="font-size:24px;">📊</span><span style="flex:1;"><span style="display:block;font-size:14px;font-weight:800;">Zahlen, Margen &amp; Gewinn öffnen</span><span style="display:block;font-size:11px;color:#c9ccd3;margin-top:2px;">'+sub+'</span></span><span style="font-size:20px;color:#888;">›</span>';
     zb.onclick=function(){ openZahlen(); };
     body.appendChild(zb);
   })();
@@ -12800,7 +12800,9 @@ function pzRender(){
   if(!cur || !zd.perioden[cur]) cur = ps.length ? ps[ps.length-1].periode : null;
   let h = `<div class="pz-top"><h1>Zahlen <span>·</span> Reutlingen</h1>
     <div class="pz-actions"><button class="pz-btn pri" onclick="document.getElementById('pz-file').click()">⬆ Bericht importieren</button>
-    ${ps.length?`<button class="pz-btn" onclick="pzBackup()">Sicherung</button>`:''}</div></div>`;
+    ${ps.length||zd.kosten?`<button class="pz-btn" onclick="pzBackup()">Sicherung</button>`:''}</div></div>`;
+  h += `<div class="pz-sel" style="margin-bottom:10px">${[['monat','📊 Monatsbericht'],['jahr','📈 Jahr & Gewinn']].map(([v,l])=>`<button class="pz-chip ${pzView===v?'on':''}" style="font-size:.9rem;padding:9px 16px" onclick="pzAnsicht('${v}')">${l}</button>`).join('')}</div>`;
+  if(pzView==='jahr'){ root.innerHTML = h + jahrHtml(); return; }
   if(!ps.length){
     root.innerHTML = h + `<div class="pz-card pz-empty"><b>Noch keine Zahlen</b>Schick den Monatsbericht (PDF) an Claude.<br>Die Datei, die du zurückbekommst, hier mit „Bericht importieren“ laden.</div>`;
     return;
@@ -12866,6 +12868,190 @@ function trendHtml(typ){
   return `<div class="pz-card pz-trend"><h2>Verlauf</h2><p class="sub">Rohertrag je Monat und Spanne ohne Pfand/Guthaben</p>${s}<div class="pz-legend"><span style="--c:#16181d">Rohertrag</span><span style="--c:#d62828">Spanne</span></div></div>`;
 }
 
+
+/* ---------- Jahr & Gewinn (Jahres-Rohertrag, Kosten, Gewinnprognose) ---------- */
+let pzView = 'monat', pzYr = null, pzOpenM = null;
+const K_DEF = {mietePct:5, personal:28000, schwundPct:1.5, wachstum:0, spanne:null, quote:null,
+  fix:[{n:'Miete fix (Wohnung)',b:700},{n:'Strom',b:3500},{n:'Kredit (Monatsrate)',b:4000},{n:'Versicherung, Steuerberater, Sonstiges',b:0}], monate:{}};
+const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function kosten(){
+  if(!zd.kosten || typeof zd.kosten!=='object') zd.kosten = JSON.parse(JSON.stringify(K_DEF));
+  const k = zd.kosten; for(const x in K_DEF) if(k[x]===undefined) k[x] = JSON.parse(JSON.stringify(K_DEF[x]));
+  return k;
+}
+const pnumDec = v=>{ const n = parseFloat(String(v??'').replace(',','.')); return isNaN(n)?null:n; };
+function lokalHeute(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function repMonate(){ return perioden().filter(p=>(p.typ||'monat')==='monat' && /^\d{4}-\d{2}$/.test(p.periode)); }
+function repStats(){
+  let n=0,e=0,b=0; const ps = repMonate();
+  ps.forEach(p=>{ const a=auswerten(p); n+=a.netto||0; e+=a.ertrag||0; b+=a.brutto||0; });
+  return {spanne: n? e/n*100 : null, quote: b? n/b : null, cnt: ps.length};
+}
+function kasse(){
+  const arr = (typeof umsatzData!=='undefined' && Array.isArray(umsatzData)) ? umsatzData : [];
+  return arr.filter(u=>u && typeof u.date==='string' && u.date.length===10 && !isNaN(Number(u.betrag)));
+}
+function gwKontext(){
+  const k = kosten(), rs = repStats(), ks = kasse(), heute = lokalHeute();
+  const byM = {}; ks.forEach(u=>{ (byM[u.date.slice(0,7)] = byM[u.date.slice(0,7)]||[]).push(u); });
+  const reps = {}; repMonate().forEach(p=>reps[p.periode]=p);
+  const starts = Object.keys(byM).concat(Object.keys(reps)).sort();
+  // Ø Kassenumsatz/Tag der letzten 8 Wochen (Basis der Prognose)
+  const ab = new Date(); ab.setDate(ab.getDate()-56);
+  const abK = ab.getFullYear()+'-'+String(ab.getMonth()+1).padStart(2,'0')+'-'+String(ab.getDate()).padStart(2,'0');
+  let rec = ks.filter(u=>u.date>=abK && u.date<=heute); if(!rec.length) rec = ks;
+  const avg = rec.length ? rec.reduce((s,u)=>s+(+u.betrag||0),0)/rec.length : 0;
+  return {k, rs, byM, reps, heute, curYm: heute.slice(0,7), startYm: starts[0]||null, avg,
+    spanne: k.spanne ?? rs.spanne ?? 39.5, quote: k.quote!=null ? k.quote/100 : (rs.quote ?? 0.89),
+    fixSum: (k.fix||[]).reduce((s,f)=>s+(+f.b||0),0), g: 1+(+k.wachstum||0)/100};
+}
+function monatRechnung(ym, c){
+  const y = +ym.slice(0,4), m = +ym.slice(5,7), dim = new Date(y,m,0).getDate();
+  if(!c.startYm || ym < c.startYm) return {ym, zu:true};
+  let netto=0, ertrag=0, src='', brutto=0;
+  const rep = c.reps[ym], es = c.byM[ym]||[], ist = es.reduce((s,u)=>s+(+u.betrag||0),0);
+  if(rep){ const a = auswerten(rep); netto = a.netto||0; ertrag = a.ertrag||0; src = 'b'; }
+  else {
+    if(ym < c.curYm){ brutto = es.length ? ist/es.length*dim : c.avg*dim; src = es.length>=dim ? 'k' : 'kh'; }
+    else if(ym === c.curYm){ const avgM = es.length>=7 ? ist/es.length : c.avg; brutto = ist + avgM*Math.max(0, dim-es.length); src = 't'; }
+    else { brutto = c.avg*c.g*dim; src = 'p'; }
+    netto = brutto*c.quote; ertrag = netto*c.spanne/100;
+  }
+  const k = c.k, ov = (k.monate||{})[ym]||{};
+  const miete = netto*(+k.mietePct||0)/100, fix = c.fixSum;
+  const pers = ov.personal ?? (+k.personal||0), schw = ov.schwund ?? netto*(+k.schwundPct||0)/100, extra = +ov.extra||0;
+  const kost = miete+fix+pers+schw+extra;
+  return {ym, src, netto, ertrag, miete, fix, pers, schw, extra, kost, gewinn: ertrag-kost, ov, istTage: es.length, dim};
+}
+const SRC = {b:['Bericht','#1f8a4c'], k:['Kasse','#0f3460'], kh:['Kasse, hochger.','#c77700'], t:['teils Prognose','#c77700'], p:['Prognose','#9ca3af']};
+
+function jahrHtml(){
+  const c = gwKontext(), k = c.k;
+  const curY = +c.heute.slice(0,4);
+  const y0 = c.startYm ? +c.startYm.slice(0,4) : curY;
+  const jahre = []; for(let y=y0; y<=curY+1; y++) jahre.push(y);
+  if(!pzYr || !jahre.includes(pzYr)) pzYr = curY;
+  let h = `<div class="pz-sel">${jahre.map(y=>`<button class="pz-chip ${y===pzYr?'on':''}" onclick="pzJahr(${y})">${y}${y>curY?' (Prognose)':''}</button>`).join('')}</div>`;
+
+  if(!c.startYm){
+    return h + `<div class="pz-card pz-empty"><b>Noch keine Umsätze</b>Sobald Tagesumsätze erfasst oder Monatsberichte importiert sind, rechnet die App hier Rohertrag und Gewinn.</div>` + kostenHtml(c);
+  }
+  const ms = []; for(let m=1;m<=12;m++) ms.push(monatRechnung(pzYr+'-'+String(m).padStart(2,'0'), c));
+  const auf = ms.filter(x=>!x.zu);
+  const S = f=>auf.reduce((s,x)=>s+(x[f]||0),0);
+  const netto=S('netto'), ertrag=S('ertrag'), kost=S('kost'), gewinn=S('gewinn');
+  const nProg = auf.filter(x=>x.src==='p'||x.src==='t').length, nBer = auf.filter(x=>x.src==='b').length;
+  const steuer = Math.max(0, gewinn)*0.30;
+
+  h += `<div class="pz-kpis">
+    <div class="pz-kpi"><small>Umsatz netto ${pzYr}</small><b>${eur(netto)}</b><div class="d">${auf.length} Monate geöffnet</div></div>
+    <div class="pz-kpi"><small>Rohertrag ${pzYr}</small><b>${eur(ertrag)}</b><div class="d">Spanne ${pct(netto?ertrag/netto*100:null)}</div></div>
+    <div class="pz-kpi"><small>Kosten ${pzYr}</small><b>${eur(kost)}</b><div class="d">Miete, Fix, Personal, Schwund</div></div>
+    <div class="pz-kpi hl"><small>Gewinn vor Steuern</small><b>${eur(gewinn)}</b><div class="d">nach ~30 % Steuern: ${eur(gewinn-steuer)}</div></div>
+  </div>`;
+  h += `<p class="sub" style="color:var(--pz-dim);font-size:.8rem;margin:-6px 0 14px">${nBer} Monat${nBer===1?'':'e'} aus SORT-104-Bericht · ${nProg} Monat${nProg===1?'':'e'} (teils) Prognose · Prognose-Basis: Ø ${eur(c.avg)} Kassenumsatz/Tag der letzten 8 Wochen${(+k.wachstum)?(' '+(k.wachstum>0?'+':'')+String(k.wachstum).replace('.',',')+' %'):''}</p>`;
+
+  // Balken: Gewinn je Monat
+  const W=420,H=190,L=38,R=8,T=12,B=26;
+  const vals = ms.map(x=>x.zu?0:x.gewinn), mx = Math.max(1,...vals.map(Math.abs));
+  const hasNeg = vals.some(v=>v<0), y0p = hasNeg ? T+(H-T-B)/2 : H-B, sc = hasNeg ? (H-T-B)/2/mx : (H-T-B)/mx;
+  const bw = (W-L-R)/12;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gewinn je Monat">`;
+  s += `<line x1="${L}" x2="${W-R}" y1="${y0p}" y2="${y0p}" stroke="#d1d5db"/>`;
+  s += `<text x="${L-6}" y="${T+4}" font-size="11" text-anchor="end" fill="#6b7280">${Math.round(mx/1000)}k</text><text x="${L-6}" y="${y0p+4}" font-size="11" text-anchor="end" fill="#6b7280">0</text>`;
+  ms.forEach((x,i)=>{
+    const cx = L+bw*i+bw*0.15, w = bw*0.7;
+    if(!x.zu){ const v=x.gewinn, hh=Math.abs(v)*sc, yy = v>=0 ? y0p-hh : y0p;
+      const col = v>=0 ? '#1f8a4c' : '#c62828', prog = (x.src==='p'||x.src==='t');
+      s += `<rect x="${cx}" y="${yy}" width="${w}" height="${Math.max(1,hh)}" rx="3" fill="${col}" ${prog?'fill-opacity=".45" stroke="'+col+'" stroke-dasharray="3 2"':''}><title>${MONL[i]}: ${eur(v)}</title></rect>`; }
+    s += `<text x="${cx+w/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#6b7280">${MON[i]}</text>`;
+  });
+  s += `</svg>`;
+  h += `<div class="pz-card pz-trend"><h2>Gewinn je Monat</h2><p class="sub">Voll = Ist (Bericht/Kasse) · hell gestrichelt = Prognose</p>${s}</div>`;
+
+  // Monatstabelle
+  let rows = '';
+  ms.forEach((x,i)=>{
+    if(x.zu){ rows += `<tr class="neu"><td>${MON[i]}</td><td colspan="4" style="text-align:left;color:#9ca3af">noch nicht geöffnet</td></tr>`; return; }
+    const op = pzOpenM===x.ym, sr = SRC[x.src];
+    rows += `<tr class="so ${op?'open':''}" onclick="pzMonat('${x.ym}')"><td>${MON[i]} <span style="font-size:.68rem;font-weight:700;color:${sr[1]}">${sr[0]}</span></td><td>${num(x.netto)}</td><td>${num(x.ertrag)}</td><td>${num(x.kost)}</td><td style="font-weight:800;color:${x.gewinn>=0?'var(--pz-good)':'var(--pz-bad)'}">${num(x.gewinn)}</td></tr>`;
+    if(op){
+      const inp = (f,v,ph)=>`<input type="number" inputmode="decimal" step="any" value="${v??''}" placeholder="${ph}" onclick="event.stopPropagation()" onchange="pzMov('${x.ym}','${f}',this.value)" style="width:110px;border:1.5px solid #e0e0e0;border-radius:8px;padding:7px 8px;font:inherit;font-size:.84rem;text-align:right">`;
+      rows += `<tr><td colspan="5" style="background:#f7f8fa;white-space:normal;text-align:left;padding:10px 12px">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.84rem">
+          <span>Rohertrag ${x.src==='b'?'(Bericht)':'(Spanne '+pct(c.spanne)+')'}</span><b>${eur(x.ertrag)}</b>
+          <span>Miete ${String(k.mietePct).replace('.',',')} % vom Netto</span><span>− ${eur(x.miete)}</span>
+          <span>Fixkosten</span><span>− ${eur(x.fix)}</span>
+          <span>Personal${x.ov.personal!=null?' (Ist)':''}</span><span>− ${eur(x.pers)}</span>
+          <span>Schwund${x.ov.schwund!=null?' (Ist)':' '+String(k.schwundPct).replace('.',',')+' %'}</span><span>− ${eur(x.schw)}</span>
+          ${x.extra?`<span>Einmalkosten</span><span>− ${eur(x.extra)}</span>`:''}
+          <span style="font-weight:800;border-top:1px solid var(--pz-line);padding-top:4px">Gewinn</span><b style="border-top:1px solid var(--pz-line);padding-top:4px;color:${x.gewinn>=0?'var(--pz-good)':'var(--pz-bad)'}">${eur(x.gewinn)}</b>
+        </div>
+        ${x.src!=='b'&&x.src!=='p'?`<div style="font-size:.74rem;color:var(--pz-dim);margin-top:6px">${x.istTage} von ${x.dim} Tagen in der Kasse erfasst.</div>`:''}
+        <div style="font-size:.78rem;font-weight:700;margin:10px 0 6px">Ist-Werte für ${MONL[i]} (leer = Plan)</div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:.84rem">
+          <span>Personalkosten €</span>${inp('personal',x.ov.personal,num(k.personal))}
+          <span>Schwund / Inventurdifferenz €</span>${inp('schwund',x.ov.schwund,num(x.netto*(+k.schwundPct||0)/100))}
+          <span>Einmalkosten € (Reparatur …)</span>${inp('extra',x.ov.extra,'0')}
+        </div></td></tr>`;
+    }
+  });
+  rows += `<tr class="ab"><td>Summe ${pzYr}</td><td>${num(netto)}</td><td>${num(ertrag)}</td><td>${num(kost)}</td><td style="color:${gewinn>=0?'var(--pz-good)':'var(--pz-bad)'}">${num(gewinn)}</td></tr>`;
+  h += `<div class="pz-card"><h2>Monate ${pzYr}</h2><p class="sub">Monat antippen für Aufschlüsselung und Ist-Kosten.</p>
+    <div style="overflow-x:auto"><table class="pz-tbl"><thead><tr><th>Monat</th><th>Umsatz netto €</th><th>Rohertrag €</th><th>Kosten €</th><th>Gewinn €</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+
+  // Rohertrag je Jahr (nur SORT-104-Berichte)
+  const rj = {}; repMonate().forEach(p=>{ const y=p.periode.slice(0,4), a=auswerten(p); const r = rj[y] = rj[y]||{n:0,e:0,bn:0,c:0}; r.n+=a.netto||0; r.e+=a.ertrag||0; r.bn+=a.bereinigtNetto||0; r.c++; });
+  const ry = Object.keys(rj).sort();
+  h += `<div class="pz-card"><h2>Rohertrag je Jahr</h2><p class="sub">Nur Monate mit importiertem SORT-104-Bericht – echte Zahlen, keine Schätzung.</p>${ry.length?
+    `<div style="overflow-x:auto"><table class="pz-tbl"><thead><tr><th>Jahr</th><th>Monate</th><th>Umsatz netto €</th><th>Rohertrag €</th><th>Spanne</th><th class="pz-hide-sm">ohne Pfand</th></tr></thead><tbody>${ry.map(y=>{const r=rj[y];return `<tr><td>${y}</td><td>${r.c}</td><td>${num(r.n)}</td><td><b>${num(r.e)}</b></td><td>${pct(r.n?r.e/r.n*100:null)}</td><td class="pz-hide-sm">${pct(r.bn?r.e/r.bn*100:null)}</td></tr>`;}).join('')}</tbody></table></div>`
+    : `<p style="font-size:.86rem;color:var(--pz-dim);margin:0">Noch kein Monatsbericht importiert. Bis dahin rechnet die Prognose mit ${pct(c.spanne)} Spanne.</p>`}</div>`;
+
+  h += kostenHtml(c);
+  h += `<div class="pz-foot">Gewinn = Rohertrag − Umsatzmiete − Fixkosten − Personal − Schwund − Einmalkosten. Der SORT-104-Rohertrag enthält keine Inventurdifferenzen, deshalb wird Schwund immer abgezogen. Die Kreditrate enthält Tilgung – bilanziell ist der Gewinn dadurch etwas höher, Abschreibungen fehlen. Steuer ~30 % (KSt + GewSt) ist nur ein Richtwert.</div>`;
+  return h;
+}
+
+function kostenHtml(c){
+  const k = c.k, rs = c.rs;
+  const fld = (lbl, f, v, ph, hint)=>`<label style="display:block;font-size:.8rem;font-weight:700;margin:10px 0 4px">${lbl}</label>
+    <input type="number" inputmode="decimal" step="any" value="${v??''}" placeholder="${ph}" onchange="pzK('${f}',this.value)" style="width:100%;border:1.5px solid #e0e0e0;border-radius:9px;padding:10px 12px;font:inherit;font-size:.92rem">${hint?`<div style="font-size:.74rem;color:var(--pz-dim);margin-top:3px">${hint}</div>`:''}`;
+  const profSum = (typeof maProfiles==='object' && maProfiles) ? Object.values(maProfiles).reduce((s,p)=>s+(+((p||{}).bruttoGehalt)||0),0) : 0;
+  let h = `<details class="pz-card" ${zd.kosten&&zd.kosten._gespeichert?'':'open'}><summary>Kosten &amp; Annahmen (pro Monat)</summary>
+    <h2 style="margin-top:12px;font-size:.95rem">Fixkosten</h2>
+    <div style="display:grid;gap:6px">${(k.fix||[]).map((f,i)=>`<div style="display:grid;grid-template-columns:1fr 110px 36px;gap:6px">
+      <input type="text" value="${esc(f.n)}" onchange="pzFix(${i},'n',this.value)" style="border:1.5px solid #e0e0e0;border-radius:9px;padding:9px 10px;font:inherit;font-size:.86rem;min-width:0">
+      <input type="number" inputmode="decimal" step="any" value="${f.b??''}" placeholder="€" onchange="pzFix(${i},'b',this.value)" style="border:1.5px solid #e0e0e0;border-radius:9px;padding:9px 10px;font:inherit;font-size:.86rem;text-align:right;min-width:0">
+      <button onclick="pzFixDel(${i})" aria-label="Position löschen" style="border:none;background:#fdecec;color:#c62828;border-radius:9px;font-size:1rem;cursor:pointer">✕</button></div>`).join('')}</div>
+    <button class="pz-btn" style="margin-top:8px" onclick="pzFixAdd()">+ Kostenposition</button>
+    <div style="font-size:.8rem;margin-top:6px;color:var(--pz-dim)">Summe Fixkosten: <b style="color:var(--pz-ink)">${eur(c.fixSum)}</b> / Monat</div>
+    <h2 style="margin-top:16px;font-size:.95rem">Umsatzabhängig &amp; variabel</h2>
+    ${fld('Umsatzmiete (% vom Nettoumsatz)','mietePct',k.mietePct,'5')}
+    ${fld('Personalkosten gesamt (€ / Monat, inkl. AG-Anteil)','personal',k.personal,'28000')}
+    ${profSum?`<button class="pz-btn" style="margin-top:6px" onclick="pzPersProfile()">Aus Mitarbeiterprofilen: ${eur(profSum)} brutto × 1,21 = ${eur(profSum*1.21)}</button>`:''}
+    ${fld('Schwund / Inventurdifferenz (% vom Nettoumsatz)','schwundPct',k.schwundPct,'1,5','Wird in jedem Monat abgezogen, außer du trägst im Monat einen Ist-Wert ein.')}
+    <h2 style="margin-top:16px;font-size:.95rem">Annahmen für die Prognose</h2>
+    ${fld('Spanne für Monate ohne Bericht (%)','spanne',k.spanne,rs.spanne!=null?rs.spanne.toFixed(1).replace('.',','):'39,5', rs.cnt?`Leer = Ø aus ${rs.cnt} Bericht${rs.cnt>1?'en':''}: ${pct(rs.spanne)}`:'Leer = 39,5 %, bis der erste Bericht importiert ist')}
+    ${fld('Netto-Anteil der Tagesumsätze (%)','quote',k.quote,rs.quote!=null?(rs.quote*100).toFixed(1).replace('.',','):'89', (rs.quote!=null?`Leer = aus Berichten: ${pct(rs.quote*100)}. `:'Leer = 89 % (Mix 7 %/19 % MwSt). ')+'100 eintragen, wenn die Tagesumsätze schon netto sind.')}
+    ${fld('Umsatzwachstum für Prognose-Monate (%)','wachstum',k.wachstum,'0','z. B. 3 für Preisanpassungen, −5 für schwache Monate')}
+  </details>`;
+  return h;
+}
+
+function pzSaveK(){ kosten()._gespeichert = true; PZ_STORE.save(zd); pzRender(); pzToast('Gespeichert'); }
+function pzK(f, v){ const k = kosten(), n = pnumDec(v); if(f==='spanne'||f==='quote'){ k[f] = n; } else { k[f] = n==null ? 0 : n; } pzSaveK(); }
+function pzFix(i, f, v){ const k = kosten(); if(!k.fix[i]) return; if(f==='n') k.fix[i].n = String(v).trim()||'Kosten'; else k.fix[i].b = pnumDec(v)||0; pzSaveK(); }
+function pzFixAdd(){ const n = prompt('Name der Kostenposition (z. B. Versicherung):'); if(n===null) return; const b = prompt('Betrag pro Monat in €:','0'); if(b===null) return; kosten().fix.push({n:n.trim()||'Kosten', b:pnumDec(b)||0}); pzSaveK(); }
+function pzFixDel(i){ const k = kosten(); if(!k.fix[i] || !confirm('„'+k.fix[i].n+'“ löschen?')) return; k.fix.splice(i,1); pzSaveK(); }
+function pzMov(ym, f, v){ const k = kosten(), n = pnumDec(v); k.monate[ym] = k.monate[ym]||{}; if(n==null) delete k.monate[ym][f]; else k.monate[ym][f] = n; if(!Object.keys(k.monate[ym]).length) delete k.monate[ym]; pzSaveK(); }
+function pzPersProfile(){ const s = Object.values(maProfiles||{}).reduce((a,p)=>a+(+((p||{}).bruttoGehalt)||0),0); if(!s) return; if(!confirm('Personalkosten auf '+eur(s*1.21)+' / Monat setzen?\n(Summe Brutto '+eur(s)+' + ca. 21 % Arbeitgeberanteil)')) return; kosten().personal = Math.round(s*1.21); pzSaveK(); }
+function pzAnsicht(v){ pzView = v; pzRender(); const sc=document.getElementById('pz-scroll'); if(sc) sc.scrollTop=0; }
+function pzJahr(y){ pzYr = y; pzOpenM = null; pzRender(); }
+function pzMonat(ym){ pzOpenM = pzOpenM===ym ? null : ym; pzRender(); }
+window.pzK=pzK; window.pzFix=pzFix; window.pzFixAdd=pzFixAdd; window.pzFixDel=pzFixDel; window.pzMov=pzMov; window.pzPersProfile=pzPersProfile;
+window.pzAnsicht=pzAnsicht; window.pzJahr=pzJahr; window.pzMonat=pzMonat;
+
 /* ---------- Aktionen ---------- */
 function pzSel(per){ cur = per; openSo.clear(); pzRender(); {const sc=document.getElementById('pz-scroll'); if(sc) sc.scrollTop=0;} }
 function pzSort(k){ sortBy = k; pzRender(); }
@@ -12882,7 +13068,7 @@ document.getElementById('pz-file').addEventListener('change', e=>{
   r.onload = ()=>{
     try{
       const d = JSON.parse(r.result);
-      if(d.perioden){ Object.assign(zd.perioden, d.perioden); Object.assign(zd.ziele, d.ziele||{}); PZ_STORE.save(zd); pzRender(); pzToast('Sicherung geladen'); return; }
+      if(d.perioden){ Object.assign(zd.perioden, d.perioden); Object.assign(zd.ziele, d.ziele||{}); if(d.kosten) zd.kosten = d.kosten; PZ_STORE.save(zd); pzRender(); pzToast('Sicherung geladen'); return; }
       if(d.format!=='prima-zahlen-v1' || !d.periode || !Array.isArray(d.gruppen)) throw new Error('Das ist keine Prima-Zahlen-Datei.');
       const neu = !zd.perioden[d.periode];
       if(!neu && !confirm(d.label+' gibt es schon. Ersetzen?')) return;
